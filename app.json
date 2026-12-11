@@ -1,24 +1,26 @@
+
 {
   "expo": {
-    "name": "MyApp",
-    "slug": "MyApp",
+    "name": "تجربه نوین",
+    "slug": "newexperience",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "myapp",
+    "scheme": "newexperience",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "bundleIdentifier": "ir.newexperience.app",
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "ir.newexperience.app",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false,
-      "package": "ir.newexperience.app"
+      "predictiveBackGestureEnabled": false
     },
     "web": {
       "output": "server",
