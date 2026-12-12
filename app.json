@@ -8,22 +8,26 @@
     "icon": "./assets/images/icon.png",
     "scheme": "newexperience",
     "userInterfaceStyle": "automatic",
+
     "ios": {
       "bundleIdentifier": "ir.newexperience.app",
       "icon": "./assets/images/icon.png"
     },
+
     "android": {
       "package": "ir.newexperience.app",
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
-        "foregroundImage": "./assets/images/icon.png"
+        "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false
     },
+
     "web": {
       "output": "server",
       "favicon": "./assets/images/favicon.png"
     },
+
     "plugins": [
       "expo-router",
       [
@@ -31,14 +35,17 @@
         {
           "backgroundColor": "#FFFFFF",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 220
+          "imageWidth": 220,
+          "resizeMode": "contain"
         }
       ]
     ],
+
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
     },
+
     "extra": {
       "router": {
         "asyncRoutes": {
