@@ -15,7 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import WebView from 'react-native-webview';
 
 const WEBSITE_URL = 'https://newexperience.ir/';
-const LOGO_URL = 'https://newexperience.ir/Photo/logo.jpg';
+const LOGO_URL = require('../../assets/images/icon.png');
 
 export default function HomeScreen() {
   const webViewRef = useRef<WebView>(null);
