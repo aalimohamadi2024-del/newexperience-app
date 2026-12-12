@@ -4,7 +4,6 @@ import {
   ActivityIndicator,
   Animated,
   BackHandler,
-  Easing,
   Image,
   StatusBar,
   StyleSheet,
@@ -30,60 +29,29 @@ export default function HomeScreen() {
   const [webKey, setWebKey] = useState(0);
   const [logoError, setLogoError] = useState(false);
 
-  const logoOpacity = useRef(new Animated.Value(0)).current;
-  const logoScale = useRef(new Animated.Value(0.65)).current;
   const splashOpacity = useRef(new Animated.Value(1)).current;
-  const glowScale = useRef(new Animated.Value(1)).current;
-  const rotation = useRef(new Animated.Value(0)).current;
+  const logoOpacity = useRef(new Animated.Value(0)).current;
+  const logoScale = useRef(new Animated.Value(0.88)).current;
+  const progressWidth = useRef(new Animated.Value(0)).current;
 
-  // Entrance animation
   useEffect(() => {
     Animated.parallel([
       Animated.timing(logoOpacity, {
         toValue: 1,
-        duration: 1100,
+        duration: 850,
         useNativeDriver: true,
       }),
       Animated.spring(logoScale, {
         toValue: 1,
-        friction: 5,
-        tension: 45,
+        friction: 7,
+        tension: 35,
         useNativeDriver: true,
       }),
     ]).start();
 
-    const pulse = Animated.loop(
-      Animated.sequence([
-        Animated.timing(glowScale, {
-          toValue: 1.12,
-          duration: 1300,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-        Animated.timing(glowScale, {
-          toValue: 1,
-          duration: 1300,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true,
-        }),
-      ])
-    );
-
-    const spin = Animated.loop(
-      Animated.timing(rotation, {
-        toValue: 1,
-        duration: 9000,
-        easing: Easing.linear,
-        useNativeDriver: true,
-      })
-    );
-
-    pulse.start();
-    spin.start();
-
     const splashTimer = setTimeout(() => {
       setMinSplashDone(true);
-    }, 2800);
+    }, 1900);
 
     const timeoutTimer = setTimeout(() => {
       if (!loaded) setLoadError(true);
@@ -92,17 +60,22 @@ export default function HomeScreen() {
     return () => {
       clearTimeout(splashTimer);
       clearTimeout(timeoutTimer);
-      pulse.stop();
-      spin.stop();
     };
   }, []);
 
-  // Hide splash after website loads
+  useEffect(() => {
+    Animated.timing(progressWidth, {
+      toValue: progress,
+      duration: 250,
+      useNativeDriver: false,
+    }).start();
+  }, [progress]);
+
   useEffect(() => {
     if (minSplashDone && (loaded || loadError)) {
       Animated.timing(splashOpacity, {
         toValue: 0,
-        duration: 800,
+        duration: 450,
         useNativeDriver: true,
       }).start(({ finished }) => {
         if (finished) setShowSplash(false);
@@ -110,7 +83,6 @@ export default function HomeScreen() {
     }
   }, [minSplashDone, loaded, loadError]);
 
-  // Android back button
   useEffect(() => {
     const subscription = BackHandler.addEventListener(
       'hardwareBackPress',
@@ -133,20 +105,14 @@ export default function HomeScreen() {
     setWebKey((key) => key + 1);
   };
 
-  const spin = rotation.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0deg', '360deg'],
-  });
-
   return (
     <View style={styles.container}>
       <StatusBar
-        barStyle="light-content"
-        backgroundColor="#07111F"
+        barStyle="dark-content"
+        backgroundColor="#FFFFFF"
       />
 
       <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-        {/* Main website */}
         <View style={styles.webContainer}>
           <WebView
             key={webKey}
@@ -178,7 +144,6 @@ export default function HomeScreen() {
             }}
           />
 
-          {/* Loading bar */}
           {!loaded && !loadError && !showSplash && (
             <View style={styles.progressTrack}>
               <View
@@ -190,17 +155,14 @@ export default function HomeScreen() {
             </View>
           )}
 
-          {/* Internet error */}
           {loadError && !showSplash && (
             <View style={styles.errorContainer}>
-              <Text style={styles.errorIcon}>!</Text>
               <Text style={styles.errorTitle}>
                 اتصال برقرار نشد
               </Text>
               <Text style={styles.errorText}>
                 لطفاً اینترنت خود را بررسی کنید و دوباره تلاش کنید.
               </Text>
-
               <TouchableOpacity
                 style={styles.retryButton}
                 onPress={retryLoading}
@@ -212,71 +174,76 @@ export default function HomeScreen() {
           )}
         </View>
 
-        {/* Animated splash screen */}
         {showSplash && (
           <Animated.View
-            style={[styles.splash, { opacity: splashOpacity }]}
+            style={[
+              styles.splash,
+              { opacity: splashOpacity },
+            ]}
           >
-            {/* Background glow */}
-            <Animated.View
-              style={[
-                styles.glow,
-                { transform: [{ scale: glowScale }] },
-              ]}
-            />
+            <View style={styles.topAccent} />
 
-            {/* Rotating ring */}
-            <Animated.View
-              style={[
-                styles.ring,
-                { transform: [{ rotate: spin }] },
-              ]}
-            />
+            <View style={styles.centerContent}>
+              <Animated.View
+                style={[
+                  styles.logoWrapper,
+                  {
+                    opacity: logoOpacity,
+                    transform: [{ scale: logoScale }],
+                  },
+                ]}
+              >
+                {logoError ? (
+                  <View style={styles.logoFallback}>
+                    <Text style={styles.fallbackText}>ت</Text>
+                  </View>
+                ) : (
+                  <Image
+                    source={{ uri: LOGO_URL }}
+                    style={styles.logo}
+                    resizeMode="contain"
+                    onError={() => setLogoError(true)}
+                  />
+                )}
+              </Animated.View>
 
-            {/* Logo */}
-            <Animated.View
-              style={[
-                styles.logoWrapper,
-                {
-                  opacity: logoOpacity,
-                  transform: [{ scale: logoScale }],
-                },
-              ]}
-            >
-              {logoError ? (
-                <View style={styles.logoFallback}>
-                  <Text style={styles.fallbackText}>ت</Text>
-                </View>
-              ) : (
-                <Image
-                  source={{ uri: LOGO_URL }}
-                  style={styles.logo}
-                  resizeMode="contain"
-                  onError={() => setLogoError(true)}
-                />
-              )}
-            </Animated.View>
-
-            <Animated.View style={{ opacity: logoOpacity }}>
-              <Text style={styles.appName}>تجربه نوین</Text>
-              <Text style={styles.englishName}>
-                NEW EXPERIENCE
-              </Text>
-            </Animated.View>
-
-            <View style={styles.loadingSection}>
-              <ActivityIndicator
-                size="small"
-                color="#64B5FF"
-              />
-              <Text style={styles.loadingText}>
-                در حال آماده‌سازی تجربه‌ای تازه...
-              </Text>
+              <Animated.View
+                style={{ opacity: logoOpacity }}
+              >
+                <Text style={styles.appName}>
+                  تجربه نوین
+                </Text>
+                <Text style={styles.englishName}>
+                  NEW EXPERIENCE
+                </Text>
+              </Animated.View>
             </View>
 
-            <Text style={styles.versionText}>
-              NEW EXPERIENCE
-            </Text>
+            <View style={styles.bottomContent}>
+              <View style={styles.loadingTrack}>
+                <Animated.View
+                  style={[
+                    styles.loadingBar,
+                    {
+                      width: progressWidth.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: ['8%', '100%'],
+                      }),
+                    },
+                  ]}
+                />
+              </View>
+
+              <View style={styles.loadingRow}>
+                <ActivityIndicator
+                  size="small"
+                  color="#D71920"
+                />
+                <Text style={styles.loadingText}>
+                  در حال آماده‌سازی...
+                </Text>
+              </View>
+            </View>
           </Animated.View>
         )}
       </SafeAreaView>
@@ -287,7 +254,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#07111F',
+    backgroundColor: '#FFFFFF',
   },
   safeArea: {
     flex: 1,
@@ -303,41 +270,38 @@ const styles = StyleSheet.create({
   },
   splash: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: '#07111F',
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  glow: {
+  topAccent: {
     position: 'absolute',
-    width: 260,
-    height: 260,
-    borderRadius: 130,
-    backgroundColor: '#124A83',
-    opacity: 0.22,
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 5,
+    backgroundColor: '#D71920',
   },
-  ring: {
-    position: 'absolute',
-    width: 225,
-    height: 225,
-    borderRadius: 115,
-    borderWidth: 1,
-    borderColor: 'rgba(91,175,255,0.35)',
-    borderStyle: 'dashed',
+  centerContent: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingBottom: 35,
   },
   logoWrapper: {
-    width: 125,
-    height: 125,
-    borderRadius: 30,
+    width: 148,
+    height: 148,
+    borderRadius: 28,
     backgroundColor: '#FFFFFF',
-    justifyContent: 'center',
     alignItems: 'center',
+    justifyContent: 'center',
     overflow: 'hidden',
-    elevation: 20,
-    shadowColor: '#47A7FF',
-    shadowOpacity: 0.45,
-    shadowRadius: 30,
-    shadowOffset: { width: 0, height: 0 },
+    shadowColor: '#D71920',
+    shadowOpacity: 0.10,
+    shadowRadius: 22,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 5,
   },
   logo: {
     width: '100%',
@@ -346,46 +310,58 @@ const styles = StyleSheet.create({
   logoFallback: {
     width: '100%',
     height: '100%',
+    backgroundColor: '#D71920',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#102C4D',
   },
   fallbackText: {
-    fontSize: 65,
-    color: '#FFFFFF',
+    fontSize: 76,
     fontWeight: 'bold',
+    color: '#FFFFFF',
   },
   appName: {
-    marginTop: 35,
-    color: '#FFFFFF',
-    fontSize: 31,
+    marginTop: 27,
+    color: '#222222',
+    fontSize: 30,
     fontWeight: 'bold',
     textAlign: 'center',
-    letterSpacing: 1,
+    writingDirection: 'rtl',
   },
   englishName: {
     marginTop: 9,
-    color: '#75B9F5',
-    fontSize: 12,
-    letterSpacing: 5,
+    color: '#999999',
+    fontSize: 11,
+    letterSpacing: 4,
     textAlign: 'center',
   },
-  loadingSection: {
+  bottomContent: {
     position: 'absolute',
-    bottom: 100,
+    bottom: 45,
+    left: 45,
+    right: 45,
     alignItems: 'center',
-    gap: 15,
+  },
+  loadingTrack: {
+    width: '100%',
+    height: 4,
+    backgroundColor: '#F1F1F1',
+    borderRadius: 5,
+    overflow: 'hidden',
+    marginBottom: 18,
+  },
+  loadingBar: {
+    height: 4,
+    backgroundColor: '#D71920',
+    borderRadius: 5,
+  },
+  loadingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
   },
   loadingText: {
-    color: '#AFC8E0',
-    fontSize: 13,
-  },
-  versionText: {
-    position: 'absolute',
-    bottom: 35,
-    color: '#52708F',
-    fontSize: 9,
-    letterSpacing: 4,
+    color: '#888888',
+    fontSize: 12,
   },
   progressTrack: {
     position: 'absolute',
@@ -393,11 +369,11 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 3,
-    backgroundColor: '#DCE9F5',
+    backgroundColor: '#F1F1F1',
   },
   progressBar: {
     height: 3,
-    backgroundColor: '#258CEB',
+    backgroundColor: '#D71920',
   },
   errorContainer: {
     ...StyleSheet.absoluteFillObject,
@@ -406,36 +382,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 30,
   },
-  errorIcon: {
-    width: 55,
-    height: 55,
-    borderRadius: 30,
-    overflow: 'hidden',
-    backgroundColor: '#EAF3FC',
-    color: '#258CEB',
-    fontSize: 35,
-    textAlign: 'center',
-    textAlignVertical: 'center',
-    marginBottom: 20,
-  },
   errorTitle: {
-    color: '#15283D',
+    color: '#222222',
     fontSize: 22,
     fontWeight: 'bold',
     marginBottom: 12,
   },
   errorText: {
-    color: '#718096',
+    color: '#777777',
     fontSize: 14,
     textAlign: 'center',
     lineHeight: 25,
   },
   retryButton: {
     marginTop: 25,
-    backgroundColor: '#176FC0',
+    backgroundColor: '#D71920',
     paddingHorizontal: 38,
     paddingVertical: 14,
-    borderRadius: 14,
+    borderRadius: 12,
   },
   retryText: {
     color: '#FFFFFF',
